@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一伙人｜连接家庭、素养教育与成长伙伴的社区</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen pb-20 md:pb-8">
+
+  <!-- 顶部主导航 -->
+  <header class="weilan-navbar">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-5">
+        <a href="javascript:void(0)" onclick="scrollToSec('sec-hero')" class="flex items-center gap-2 font-bold text-lg tracking-wide text-white no-underline shrink-0">
+          <span class="w-8 h-8 rounded bg-white text-[#49a5de] flex items-center justify-center font-extrabold text-sm">伙</span>
+          <span>一伙人</span>
+        </a>
+        <ul class="hidden md:flex items-center gap-5 text-sm text-white/90">
+          <li><a href="javascript:void(0)" onclick="scrollToSec('sec-hero')" class="font-semibold text-white">首页</a></li>
+          <li><a href="javascript:void(0)" onclick="scrollToSec('sec-courses')" class="hover:text-white">发现好课</a></li>
+          <li><a href="javascript:void(0)" onclick="scrollToSec('sec-play')" class="hover:text-white">一起玩</a></li>
+          <li><a href="javascript:void(0)" onclick="scrollToSec('sec-exchange')" class="hover:text-white">家庭交流</a></li>
+          <li><a href="javascript:void(0)" onclick="openAboutModal()" class="hover:text-white">关于我们</a></li>
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <select id="citySelector" onchange="onCityChange(this.value)" class="text-xs px-2.5 py-1.5 rounded bg-white/15 text-white border border-white/30 focus:outline-none cursor-pointer">
+          <option value="ALL" class="text-slate-800">全部地区</option>
+          <option value="成都" class="text-slate-800">成都</option>
+          <option value="线上" class="text-slate-800">全国线上</option>
+          <option value="其他城市" class="text-slate-800">其他城市</option>
+        </select>
+
+        <div class="relative hidden sm:block w-52">
+          <input
+            id="globalSearchInput"
+            type="text"
+            placeholder="搜课程、飞盘、柏拉图立体..."
+            oninput="handleSearch(this.value)"
+            class="w-full pl-3 pr-7 py-1.5 text-xs rounded bg-white/95 text-slate-800 placeholder-slate-400 focus:outline-none"
+          />
+          <span class="absolute right-2 top-1.5 text-xs text-slate-400">🔍</span>
+        </div>
+
+        <button onclick="openAboutModal()" class="text-xs px-2.5 py-1.5 rounded bg-white text-[#49a5de] font-semibold hover:bg-white/90 shrink-0">
+          加入一伙人
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 二级导航 -->
+  <nav class="weilan-appnav sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 flex items-center gap-5 overflow-x-auto text-sm">
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-hero', this)" class="subnav-link active py-2.5 whitespace-nowrap">社区首页</a>
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-courses', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">素养课程</a>
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-logs', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">旁听日志</a>
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-play', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">一起玩 · 找玩伴</a>
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-exchange', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">家庭交流</a>
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-wishes', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">探访心愿</a>
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-docs', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">深度实测</a>
+    </div>
+  </nav>
+
+  <!-- 搜索结果 -->
+  <div id="searchBanner" class="hidden max-w-6xl mx-auto px-4 pt-4">
+    <div class="panel mb-0">
+      <div class="panel-heading">
+        <span>🔍 搜索结果：<span id="searchKeywordLabel" class="text-[#49a5de]"></span></span>
+        <button onclick="clearSearch()" class="text-xs font-normal text-[var(--muted-foreground)] hover:underline">清除搜索</button>
+      </div>
+      <div id="searchResultsList" class="panel-body grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="max-w-6xl mx-auto px-4 pt-5">
+
+    <!-- 首页社区横幅 -->
+    <div id="sec-hero" class="panel overflow-hidden">
+      <div class="p-5 md:p-6 bg-gradient-to-r from-[#49a5de]/12 via-[var(--card)] to-[#49a5de]/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-[#49a5de]">一伙人 · 家庭教育与成长陪伴社区</div>
+          <h1 class="text-xl md:text-2xl font-bold">因为孩子相遇，也因为彼此而留下来</h1>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            专注孩子真正喜欢的素养教育，帮你看见课堂真实发生的细节，也帮孩子找到附近一起玩飞盘、桌游、阅读和徒步的小伙伴。
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0 text-xs">
+          <button onclick="scrollToSec('matcherWidget')" class="px-3 py-2 rounded bg-[#49a5de] text-white font-medium hover:opacity-90">🧭 选课小助手</button>
+          <button onclick="openPublishModal('play')" class="px-3 py-2 rounded border border-[#49a5de] text-[#49a5de] bg-[var(--card)] font-medium hover:bg-[#49a5de]/5">⚽ 发起约玩 / 找玩伴</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 双栏主体 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- ==================== 左主栏 (8/12) ==================== -->
+      <div class="lg:col-span-8">
+
+        <!-- 1. 素养课程库 -->
+        <div id="sec-courses" class="panel">
+          <div class="panel-heading">
+            <span>🧭 发现好课 · 素养课程库</span>
+            <span class="text-xs font-normal text-[var(--muted-foreground)]" id="courseCountLabel">精选 6 门课程</span>
+          </div>
+          <div class="panel-body">
+            <div class="flex flex-wrap gap-1.5 mb-3 text-xs" id="domainFilterBar">
+              <button onclick="selectDomainFilter('ALL')" data-dom="ALL" class="dom-btn chip-active px-2.5 py-1 rounded border border-[var(--border)]">全部领域</button>
+              <button onclick="selectDomainFilter('reading')" data-dom="reading" class="dom-btn px-2.5 py-1 rounded border border-[var(--border)]">阅读与思辨</button>
+              <button onclick="selectDomainFilter('math_sci')" data-dom="math_sci" class="dom-btn px-2.5 py-1 rounded border border-[var(--border)]">数学与科学探索</button>
+              <button onclick="selectDomainFilter('sports')" data-dom="sports" class="dom-btn px-2.5 py-1 rounded border border-[var(--border)]">体育与身体素养</button>
+              <button onclick="selectDomainFilter('nature')" data-dom="nature" class="dom-btn px-2.5 py-1 rounded border border-[var(--border)]">自然与户外</button>
+            </div>
+
+            <div id="algoExplanationBox" class="mb-3 px-3 py-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed"></div>
+
+            <ul id="courseMatchList" class="weilan-list"></ul>
+
+            <div class="mt-3 pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="progressionAdviceInline" class="text-[var(--muted-foreground)]"></span>
+              <button onclick="openCompareModal()" id="compareTriggerBtn" class="hidden px-3 py-1 rounded bg-[#49a5de] text-white font-medium">横向对比已选 2 门课</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 一起玩：活动与找玩伴 -->
+        <div id="sec-play" class="panel">
+          <div class="panel-heading">
+            <span>⚽ 一起玩 · 周末活动与找玩伴</span>
+            <button onclick="openPublishModal('play')" class="text-xs font-medium text-[#49a5de] hover:underline">+ 发起约玩</button>
+          </div>
+          <div class="panel-body">
+            <div class="flex flex-wrap gap-1.5 mb-3 text-xs" id="playFilterBar">
+              <button onclick="filterPlay('ALL')" data-play="ALL" class="play-btn chip-active px-2.5 py-1 rounded border border-[var(--border)]">全部</button>
+              <button onclick="filterPlay('运动')" data-play="运动" class="play-btn px-2.5 py-1 rounded border border-[var(--border)]">运动/飞盘</button>
+              <button onclick="filterPlay('桌游')" data-play="桌游" class="play-btn px-2.5 py-1 rounded border border-[var(--border)]">桌游聚会</button>
+              <button onclick="filterPlay('户外')" data-play="户外" class="play-btn px-2.5 py-1 rounded border border-[var(--border)]">自然户外</button>
+              <button onclick="filterPlay('阅读')" data-play="阅读" class="play-btn px-2.5 py-1 rounded border border-[var(--border)]">阅读分享</button>
+              <button onclick="filterPlay('家庭活动')" data-play="家庭活动" class="play-btn px-2.5 py-1 rounded border border-[var(--border)]">家庭聚会</button>
+            </div>
+            <ul id="playActivitiesList" class="weilan-list"></ul>
+          </div>
+        </div>
+
+        <!-- 3. 旁听日志 -->
+        <div id="sec-logs" class="panel">
+          <div class="panel-heading">
+            <span>📝 旁听日志 · 走进真实教室</span>
+            <button onclick="openPublishModal('log')" class="text-xs font-medium text-[#49a5de] hover:underline">+ 提交旁听记录</button>
+          </div>
+          <div class="panel-body">
+            <ul id="logsList" class="weilan-list"></ul>
+          </div>
+        </div>
+
+        <!-- 4. 家庭交流 -->
+        <div id="sec-exchange" class="panel">
+          <div class="panel-heading">
+            <span>💬 家庭交流 · 经验分享与讨论</span>
+            <button onclick="openPublishModal('exchange')" class="text-xs font-medium text-[#49a5de] hover:underline">+ 分享 / 提问</button>
+          </div>
+          <div class="panel-body">
+            <ul id="exchangeList" class="weilan-list"></ul>
+          </div>
+        </div>
+
+        <!-- 5. 探访心愿 -->
+        <div id="sec-wishes" class="panel">
+          <div class="panel-heading">
+            <span>🌠 探访心愿 · 想了解哪门课</span>
+            <button onclick="openPublishModal('wish')" class="text-xs font-medium text-[#49a5de] hover:underline">+ 发起心愿</button>
+          </div>
+          <div class="panel-body">
+            <div id="wishesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- 6. 孩子眼里的课堂 & 各地动态 -->
+        <div id="sec-voices" class="panel">
+          <div class="panel-heading">
+            <span>🌱 孩子眼里的课堂 & 社区动态</span>
+            <button onclick="openPublishModal('student')" class="text-xs font-medium text-[#49a5de] hover:underline">+ 家长代发孩子感受</button>
+          </div>
+          <div class="panel-body">
+            <div class="text-[11px] text-[var(--muted-foreground)] mb-2">
+              以下孩子课堂感受与作品均由家长代为发布，已隐去真实姓名与学校。
+            </div>
+            <ul id="feedList" class="weilan-list"></ul>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== 右辅栏 (4/12) ==================== -->
+      <div class="lg:col-span-4">
+
+        <!-- 1. 选课小助手 -->
+        <div id="matcherWidget" class="panel border-[#49a5de]/50">
+          <div class="panel-heading bg-[#49a5de]/10 text-[#49a5de]">
+            <span>🧭 选课小助手</span>
+            <button onclick="resetMatchDefaults()" class="text-xs font-normal underline">重置</button>
+          </div>
+          <div class="panel-body space-y-3.5 text-xs">
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+              选一选孩子的情况，帮你挑出适合的课程方向，看看和现在参加的活动怎么搭配。
+            </p>
+
+            <div>
+              <div class="font-semibold mb-1.5">1. 孩子年龄 / 学段</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="selectGrade('G1-G2')" data-val="G1-G2" class="grade-btn px-2 py-1 rounded border border-[var(--border)]">1-2年级</button>
+                <button type="button" onclick="selectGrade('G3-G4')" data-val="G3-G4" class="grade-btn chip-active px-2 py-1 rounded border border-[var(--border)]">3-4年级</button>
+                <button type="button" onclick="selectGrade('G5-G6')" data-val="G5-G6" class="grade-btn px-2 py-1 rounded border border-[var(--border)]">5-6年级</button>
+                <button type="button" onclick="selectGrade('JUNIOR')" data-val="JUNIOR" class="grade-btn px-2 py-1 rounded border border-[var(--border)]">初中</button>
+                <button type="button" onclick="selectGrade('ALL')" data-val="ALL" class="grade-btn px-2 py-1 rounded border border-[var(--border)]">不限</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-semibold mb-1.5">2. 参与形式与区域</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="selectArea('ALL')" data-val="ALL" class="area-btn chip-active px-2 py-1 rounded border border-[var(--border)]">线下+线上皆可</button>
+                <button type="button" onclick="selectArea('成都线下')" data-val="成都线下" class="area-btn px-2 py-1 rounded border border-[var(--border)]">成都本地线下</button>
+                <button type="button" onclick="selectArea('线上')" data-val="线上" class="area-btn px-2 py-1 rounded border border-[var(--border)]">全国线上课</button>
+                <button type="button" onclick="selectArea('营会')" data-val="营会" class="area-btn px-2 py-1 rounded border border-[var(--border)]">假期营会</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-semibold mb-1.5">3. 目前已在参加的素养活动</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="toggleEnrolled('reading')" data-val="reading" class="enrolled-btn chip-active px-2 py-1 rounded border border-[var(--border)]">阅读与思辨</button>
+                <button type="button" onclick="toggleEnrolled('math_sci')" data-val="math_sci" class="enrolled-btn px-2 py-1 rounded border border-[var(--border)]">数学与科学探索</button>
+                <button type="button" onclick="toggleEnrolled('sports')" data-val="sports" class="enrolled-btn px-2 py-1 rounded border border-[var(--border)]">体育与身体素养</button>
+                <button type="button" onclick="toggleEnrolled('nature')" data-val="nature" class="enrolled-btn px-2 py-1 rounded border border-[var(--border)]">自然与户外</button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-[var(--border)] space-y-2.5">
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold">更喜欢哪种学习方式</span>
+                  <span id="learnLabel" class="text-[#49a5de]">偏探索建构 (4.0)</span>
+                </div>
+                <input id="learnSlider" type="range" min="1" max="5" step="0.5" value="4.0" oninput="updateSliders()" class="w-full cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+                  <span>1 老师系统讲授</span><span>5 自主探索实践</span>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <span class="font-semibold">孩子课堂参与空间</span>
+                  <span id="partLabel" class="text-[#49a5de]">偏儿童主动 (4.0)</span>
+                </div>
+                <input id="partSlider" type="range" min="1" max="5" step="0.5" value="4.0" oninput="updateSliders()" class="w-full cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+                  <span>1 统一引导推进</span><span>5 孩子自主表达选择</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 深度实测文档 -->
+        <div id="sec-docs" class="panel">
+          <div class="panel-heading">
+            <span>📄 深度实测文章</span>
+            <span class="text-xs font-normal text-[var(--muted-foreground)]">课堂实录</span>
+          </div>
+          <div class="panel-body">
+            <ul id="docsList" class="weilan-list"></ul>
+          </div>
+        </div>
+
+        <!-- 3. 地区站与网络 -->
+        <div class="panel">
+          <div class="panel-heading">
+            <span>🗺️ 地区站与社区网络</span>
+          </div>
+          <div class="panel-body space-y-2 text-xs">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="onCityChange('成都')" class="px-2.5 py-1 rounded border border-[#49a5de] text-[#49a5de] bg-[#49a5de]/5 font-medium">成都站</button>
+              <button onclick="onCityChange('线上')" class="px-2.5 py-1 rounded border border-[var(--border)] hover:border-[#49a5de]">全国线上站</button>
+              <button onclick="onCityChange('其他城市')" class="px-2.5 py-1 rounded border border-[var(--border)] text-[var(--muted-foreground)]">更多城市</button>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)]">欢迎各地家长分享身边的素养好课，一起组织孩子周末约玩与阅读聚会。</p>
+          </div>
+        </div>
+
+        <!-- 4. 参与方式 -->
+        <div class="panel">
+          <div class="panel-heading">
+            <span>🤝 参与「一伙人」</span>
+          </div>
+          <div class="panel-body space-y-2 text-xs">
+            <button onclick="openPublishModal('play')" class="w-full text-left px-3 py-2 rounded border border-[var(--border)] hover:bg-[var(--background)] flex justify-between">
+              <span>⚽ 发起周末约玩 / 找同龄玩伴</span><span class="text-[#49a5de]">→</span>
+            </button>
+            <button onclick="openPublishModal('wish')" class="w-full text-left px-3 py-2 rounded border border-[var(--border)] hover:bg-[var(--background)] flex justify-between">
+              <span>🌠 提名想了解的素养课程</span><span class="text-[#49a5de]">→</span>
+            </button>
+            <button onclick="openPublishModal('org')" class="w-full text-left px-3 py-2 rounded border border-[var(--border)] hover:bg-[var(--background)] flex justify-between">
+              <span>🏫 机构入驻：更新校区与排期</span><span class="text-[#49a5de]">→</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="panel mt-2">
+      <div class="panel-body flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+        <div class="flex flex-wrap gap-4 text-[#49a5de]">
+          <a href="javascript:void(0)" onclick="openAboutModal()" class="hover:underline">关于一伙人</a>
+          <a href="javascript:void(0)" onclick="openAboutModal()" class="hover:underline">社区公约与隐私保护</a>
+          <a href="javascript:void(0)" onclick="openPublishModal('org')" class="hover:underline">机构合作说明</a>
+        </div>
+        <span>© 2026 一伙人社区 · 因为孩子相遇，也因为彼此而留下来</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 移动端底部导航 -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] flex justify-around py-1.5 text-[11px]">
+    <button onclick="scrollToSec('sec-hero')" class="flex flex-col items-center text-[#49a5de] font-semibold"><span>🏠</span><span>首页</span></button>
+    <button onclick="scrollToSec('sec-courses')" class="flex flex-col items-center text-[var(--muted-foreground)]"><span>🧭</span><span>发现</span></button>
+    <button onclick="scrollToSec('sec-play')" class="flex flex-col items-center text-[var(--muted-foreground)]"><span>⚽</span><span>一起玩</span></button>
+    <button onclick="scrollToSec('sec-exchange')" class="flex flex-col items-center text-[var(--muted-foreground)]"><span>💬</span><span>交流</span></button>
+    <button onclick="openPublishModal('wish')" class="flex flex-col items-center text-[var(--muted-foreground)]"><span>🌠</span><span>参与</span></button>
+  </div>
+
+  <!-- 课程详情弹窗 -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded bg-[var(--card)] border border-[var(--border)] shadow-2xl">
+      <div class="panel-heading sticky top-0 z-10">
+        <span id="modalTitleHeader">课程详情</span>
+        <button onclick="closeDetailModal()" class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)]">关闭 ✕</button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 横向对比弹窗 -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded bg-[var(--card)] border border-[var(--border)] shadow-2xl">
+      <div class="panel-heading">
+        <span>⚖️ 课程横向对比</span>
+        <button onclick="closeCompareModal()" class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)]">关闭 ✕</button>
+      </div>
+      <div id="compareTableBody" class="p-5"></div>
+    </div>
+  </div>
+
+  <!-- 社区发布弹窗 -->
+  <div id="publishModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded bg-[var(--card)] border border-[var(--border)] shadow-2xl">
+      <div class="panel-heading">
+        <span id="publishModalTitle">发布内容</span>
+        <button onclick="closePublishModal()" class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)]">关闭 ✕</button>
+      </div>
+      <form id="publishForm" onsubmit="handlePublishSubmit(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="pubType" />
+        <div id="pubRuleHint" class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></div>
+        <div>
+          <label class="block font-semibold mb-1" id="pubLabel1"></label>
+          <input id="pubInput1" required class="w-full px-3 py-2 rounded border border-[var(--border)] bg-[var(--background)]" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1" id="pubLabel2"></label>
+          <input id="pubInput2" required class="w-full px-3 py-2 rounded border border-[var(--border)] bg-[var(--background)]" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1" id="pubLabel3"></label>
+          <textarea id="pubInput3" required rows="3" class="w-full px-3 py-2 rounded border border-[var(--border)] bg-[var(--background)]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePublishModal()" class="px-3 py-1.5 rounded border border-[var(--border)]">取消</button>
+          <button type="submit" class="px-4 py-1.5 rounded bg-[#49a5de] text-white font-medium">确认发布</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 关于我们弹窗 -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded bg-[var(--card)] border border-[var(--border)] shadow-2xl">
+      <div class="panel-heading">
+        <span>关于一伙人</span>
+        <button onclick="document.getElementById('aboutModal').classList.add('hidden')" class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)]">关闭 ✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs leading-relaxed">
+        <p><strong>养育一个孩子，需要一个村庄。</strong>「一伙人」是一个因孩子和教育相遇的家庭社区——从成都出发，连接关注孩子真实成长的家庭与素养教育实践。</p>
+        <p><strong>我们一起做什么：</strong></p>
+        <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+          <li><strong>看见真实的课堂</strong>：走进线下和线上的素养课程，记录老师怎么引导、孩子怎么参与，坦诚写出“适合谁”和“可能不适合谁”。</li>
+          <li><strong>找到身边的伙伴</strong>：周末约飞盘、桌游、读书、徒步，让孩子找到玩伴，让家长找到可以聊天互相支持的同路人。</li>
+        </ul>
+        <p><strong>社区约定：</strong>不接受付费修改课程评价；严格保护未成年人隐私，孩子的感受和作品由监护人管理发布，不公开真实姓名、学校和住址。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
+
