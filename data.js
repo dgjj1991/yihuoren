@@ -246,6 +246,33 @@ const communityFeeds = [
 const happeningItems = [
   {
     "id": "hap-1",
+    "title": "山育未来｜山育未来云课堂 2026 秋季学期线上支教志愿者持续招募",
+    "linkLabel": "查看招募推文",
+    "url": "https://mp.weixin.qq.com/s/Qe8FpwU82mWBcezmsfyUfQ",
+    "updatedAt": "2026-12-24",
+    "recruitWindow": "即日起至12月15日（滚动招募）",
+    "deadline": "ongoing",
+    "status": "active",
+    "tags": [
+      "线上支教",
+      "志愿招募",
+      "滚动招募"
+    ],
+    "relatedOrg": "山育未来",
+    "details": [
+      {
+        "text": "加入我们，一起参与到真实的乡村支教课堂（双师/线上素养课堂，面向乡村中小学持续招募线上支教志愿者）。",
+        "segments": [
+          {
+            "type": "text",
+            "text": "加入我们，一起参与到真实的乡村支教课堂（双师/线上素养课堂，面向乡村中小学持续招募线上支教志愿者）。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hap-2",
     "title": "PEER 毅恒挚友｜成为中学生的成长伙伴 | 2027春季挚行者&友毅思导师等你加入",
     "linkLabel": "查看招募推文",
     "url": "https://mp.weixin.qq.com/s/TZah3JSr7vbvyZ1fcCMyag",
