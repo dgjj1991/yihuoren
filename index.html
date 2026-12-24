@@ -18,6 +18,7 @@
         </a>
         <ul class="hidden md:flex items-center gap-5 text-sm text-white/90">
           <li><a href="javascript:void(0)" onclick="scrollToSec('sec-hero')" class="font-semibold text-white">首页</a></li>
+          <li><a href="javascript:void(0)" onclick="scrollToSec('sec-happening')" class="hover:text-white">正在发生</a></li>
           <li><a href="javascript:void(0)" onclick="scrollToSec('sec-courses')" class="hover:text-white">发现好课</a></li>
           <li><a href="javascript:void(0)" onclick="scrollToSec('sec-play')" class="hover:text-white">一起玩</a></li>
           <li><a href="javascript:void(0)" onclick="scrollToSec('sec-exchange')" class="hover:text-white">家庭交流</a></li>
@@ -56,6 +57,7 @@
   <nav class="weilan-appnav sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 flex items-center gap-5 overflow-x-auto text-sm">
       <a href="javascript:void(0)" onclick="scrollToSec('sec-hero', this)" class="subnav-link active py-2.5 whitespace-nowrap">社区首页</a>
+      <a href="javascript:void(0)" onclick="scrollToSec('sec-happening', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">🔥 正在发生 <span id="happeningBadge" class="text-[11px] opacity-80"></span></a>
       <a href="javascript:void(0)" onclick="scrollToSec('sec-courses', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">素养课程</a>
       <a href="javascript:void(0)" onclick="scrollToSec('sec-logs', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">旁听日志</a>
       <a href="javascript:void(0)" onclick="scrollToSec('sec-play', this)" class="subnav-link py-2.5 whitespace-nowrap text-[var(--muted-foreground)] hover:text-[#49a5de]">一起玩 · 找玩伴</a>
@@ -103,6 +105,28 @@
 
       <!-- ==================== 左主栏 (8/12) ==================== -->
       <div class="lg:col-span-8">
+
+        <!-- 0. 正在发生：招募与近期行动机会 -->
+        <div id="sec-happening" class="panel">
+          <div class="panel-heading bg-[#fffbeb]">
+            <span>🔥 正在发生 · 招募与近期行动机会</span>
+            <div class="flex items-center gap-2 text-xs font-normal">
+              <span id="happeningActiveCount" class="rank-badge"></span>
+              <span class="text-[var(--muted-foreground)] hidden sm:inline">按更新时间倒序</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
+              <div class="flex flex-wrap gap-1.5" id="happeningFilterBar">
+                <button onclick="filterHappening('ALL')" data-hap="ALL" class="hap-btn chip-active px-2.5 py-1 rounded border border-[var(--border)]">全部</button>
+                <button onclick="filterHappening('active')" data-hap="active" class="hap-btn px-2.5 py-1 rounded border border-[var(--border)]">🔥 进行中</button>
+                <button onclick="filterHappening('ended')" data-hap="ended" class="hap-btn px-2.5 py-1 rounded border border-[var(--border)]">已截止</button>
+              </div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">过期的自动标灰沉底 · 机构背景见资源库</span>
+            </div>
+            <ul id="happeningList" class="weilan-list"></ul>
+          </div>
+        </div>
 
         <!-- 1. 素养课程库 -->
         <div id="sec-courses" class="panel">

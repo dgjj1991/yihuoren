@@ -2,6 +2,7 @@ let state = {
   city: 'ALL',
   domainFilter: 'ALL',
   playFilter: 'ALL',
+  happeningFilter: 'ALL',
   grade: 'G3-G4',
   area: 'ALL',
   enrolled: new Set(['reading']),
@@ -9,6 +10,120 @@ let state = {
   partPref: 4.0,
   compareIds: []
 };
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function isHappeningExpired(item) {
+  if (item.status === 'ended') return true;
+  if (!item.deadline || item.deadline === 'ongoing') return false;
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+  return item.deadline < today;
+}
+
+function renderHapSegments(segments) {
+  return (segments || []).map(seg => {
+    if (seg.type === 'link') {
+      return `<a href="${escapeHtml(seg.url)}" target="_blank" rel="noopener noreferrer" class="text-[#1d6fa5] hover:text-[#49a5de] hover:underline font-medium">${escapeHtml(seg.text)}</a>`;
+    }
+    if (seg.type === 'bold') {
+      return `<strong class="font-semibold text-[var(--foreground)]">${escapeHtml(seg.text)}</strong>`;
+    }
+    return `<span>${escapeHtml(seg.text)}</span>`;
+  }).join('');
+}
+
+function filterHappening(type) {
+  state.happeningFilter = type;
+  document.querySelectorAll('.hap-btn').forEach(b => b.classList.toggle('chip-active', b.dataset.hap === type));
+  renderHappeningItems();
+}
+
+function renderHappeningItems() {
+  const ul = document.getElementById('happeningList');
+  if (!ul) return;
+  const raw = typeof happeningItems !== 'undefined' ? happeningItems : [];
+
+  const sorted = raw.slice().sort((a, b) => {
+    const expA = isHappeningExpired(a) ? 1 : 0;
+    const expB = isHappeningExpired(b) ? 1 : 0;
+    if (expA !== expB) return expA - expB;
+    return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+  });
+
+  const activeCount = sorted.filter(it => !isHappeningExpired(it)).length;
+  const badgeEl = document.getElementById('happeningBadge');
+  if (badgeEl) badgeEl.textContent = sorted.length ? `(${activeCount})` : '';
+  const countEl = document.getElementById('happeningActiveCount');
+  if (countEl) countEl.textContent = `进行中 ${activeCount} 项`;
+
+  const filtered = sorted.filter(it => {
+    const exp = isHappeningExpired(it);
+    if (state.happeningFilter === 'active' && exp) return false;
+    if (state.happeningFilter === 'ended' && !exp) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    ul.innerHTML = `<li class="text-xs text-[var(--muted-foreground)] py-3">当前筛选条件下暂无动态。</li>`;
+    return;
+  }
+
+  ul.innerHTML = filtered.map(item => {
+    const expired = isHappeningExpired(item);
+    const statusPill = expired
+      ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200 font-medium shrink-0">已截止</span>`
+      : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium shrink-0">🔥 进行中</span>`;
+    const titleHtml = item.url
+      ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold ${expired ? 'text-slate-500' : 'text-[#1d6fa5] hover:text-[#49a5de]'} hover:underline">${escapeHtml(item.title)}</a>`
+      : `<span class="text-sm font-bold">${escapeHtml(item.title)}</span>`;
+    const tagsHtml = (item.tags || []).map(t =>
+      `<span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">${escapeHtml(t)}</span>`
+    ).join('');
+    const detailsHtml = (item.details || []).length
+      ? `<ul class="list-disc pl-5 space-y-1 text-xs leading-relaxed text-[var(--foreground)] mt-1.5">
+           ${item.details.map(d => `<li>${d.segments ? renderHapSegments(d.segments) : escapeHtml(d.text)}</li>`).join('')}
+         </ul>`
+      : '';
+    const orgLink = item.relatedOrg
+      ? `<a href="https://edu.junjie.live/?lib=ngo&q=${encodeURIComponent(item.relatedOrg)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#1d6fa5] hover:text-[#49a5de] hover:underline font-medium">🏛️ 在教育资源库查看：${escapeHtml(item.relatedOrg)} ↗</a>`
+      : '<span></span>';
+    const srcBtn = item.url
+      ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[#49a5de] text-white text-xs font-medium hover:opacity-90 no-underline shrink-0">${escapeHtml(item.linkLabel || '查看详情')} ↗</a>`
+      : '';
+
+    return `
+      <li class="space-y-2 ${expired ? 'opacity-65' : ''}">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            ${statusPill}
+            ${titleHtml}
+          </div>
+          <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">更新：${escapeHtml(item.updatedAt || '未知')}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          ${item.recruitWindow ? `<span class="px-2 py-0.5 rounded bg-[#eef7fc] text-[#1d6fa5] border border-[#49a5de]/30 font-medium">📅 ${escapeHtml(item.recruitWindow)}</span>` : ''}
+          ${tagsHtml}
+        </div>
+        ${detailsHtml}
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          ${orgLink}
+          ${srcBtn}
+        </div>
+      </li>
+    `;
+  }).join('');
+}
 
 function runMatchEngine() {
   const list = courses.filter(c => {
@@ -320,8 +435,17 @@ function handleSearch(q) {
   document.getElementById('searchKeywordLabel').textContent = q.trim();
   const courseHits = courses.filter(c => [c.org, c.title, c.oneLiner, c.fullNoteSummary, ...c.highlights].join(' ').toLowerCase().includes(term));
   const playHits = playActivities.filter(p => [p.title, p.area, p.type, p.note].join(' ').toLowerCase().includes(term));
+  const hapHits = (typeof happeningItems !== 'undefined' ? happeningItems : []).filter(h =>
+    [h.title, h.recruitWindow, h.relatedOrg, ...(h.tags || []), ...(h.details || []).map(d => d.text)].join(' ').toLowerCase().includes(term)
+  );
 
   const html = [
+    ...hapHits.map(h => `
+      <button onclick="scrollToSec('sec-happening'); clearSearch();" class="text-left p-2.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[#49a5de]">
+        <div class="text-xs font-bold text-[#1d6fa5]">[正在发生] ${escapeHtml(h.title)}</div>
+        <div class="text-[11px] text-[var(--muted-foreground)] mt-1">${escapeHtml(h.recruitWindow || '')} · 更新 ${escapeHtml(h.updatedAt || '')}</div>
+      </button>
+    `),
     ...courseHits.map(c => `
       <button onclick="openDetailModal('${c.id}')" class="text-left p-2.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[#49a5de]">
         <div class="text-xs font-bold text-[#49a5de]">[课程] ${c.org} · ${c.title}</div>
@@ -546,6 +670,7 @@ function handlePublishSubmit(e) {
 function openAboutModal() { document.getElementById('aboutModal').classList.remove('hidden'); }
 
 updateSliders();
+renderHappeningItems();
 renderPlayActivities();
 renderServiceLogs();
 renderExchange();
